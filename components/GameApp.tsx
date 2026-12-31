@@ -86,6 +86,10 @@ export default function GameApp() {
   const finishedSoundFor = useRef("");
   const receivedAt = useRef(Date.now());
   const dragRef = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ dist: number; scale: number; vx: number; vy: number; cx: number; cy: number } | null>(null);
+  const gestureRef = useRef(false);
+  const [gesturing, setGesturing] = useState(false);
   const gameRef = useRef<GameView | null>(null);
   gameRef.current = game;
   const soundRef = useRef(soundOn);
@@ -371,19 +375,57 @@ export default function GameApp() {
   const seqElapsed = game.sequenceStartAt ? serverNow - game.sequenceStartAt : 0;
   const endInert = nowTick < endReadyAt;
 
+  const clampView = (v: { scale: number; x: number; y: number }, size: number) => {
+    const max = Math.max(0, (v.scale - 1) * size / 2);
+    return { scale: v.scale, x: Math.min(max, Math.max(-max, v.x)), y: Math.min(max, Math.max(-max, v.y)) };
+  };
   const onBoardPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    dragRef.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointersRef.current.size === 2) {
+      const [a, b] = [...pointersRef.current.values()];
+      const rect = e.currentTarget.getBoundingClientRect();
+      // centre du pincement relatif au centre du plateau (origine des transformations)
+      const cx = (a.x + b.x) / 2 - (rect.left + rect.width / 2) + view.x;
+      const cy = (a.y + b.y) / 2 - (rect.top + rect.height / 2) + view.y;
+      pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale: view.scale, vx: view.x, vy: view.y, cx, cy };
+      gestureRef.current = true;
+      dragRef.current = null;
+      setGesturing(true);
+    } else if (pointersRef.current.size === 1) {
+      dragRef.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+    }
   };
   const onBoardPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!pointersRef.current.has(e.pointerId)) return;
+    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const size = e.currentTarget.parentElement?.clientWidth || e.currentTarget.clientWidth;
+    if (pointersRef.current.size === 2 && pinchRef.current) {
+      const [a, b] = [...pointersRef.current.values()];
+      const pinch = pinchRef.current;
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const scale = Math.min(3, Math.max(1, pinch.scale * dist / Math.max(1, pinch.dist)));
+      const ratio = scale / pinch.scale;
+      // le point du plateau sous le centre du pincement reste sous les doigts
+      setView(clampView({ scale, x: pinch.cx - (pinch.cx - pinch.vx) * ratio, y: pinch.cy - (pinch.cy - pinch.vy) * ratio }, size));
+      return;
+    }
     const d = dragRef.current;
     if (!d || view.scale <= 1) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (Math.abs(dx) + Math.abs(dy) > 8) d.moved = true;
-    if (d.moved) setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy }));
+    if (Math.abs(dx) + Math.abs(dy) > 8) { d.moved = true; setGesturing(true); }
+    if (d.moved) setView((v) => clampView({ ...v, x: d.vx + dx, y: d.vy + dy }, size));
   };
   const onBoardPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
+    if (pointersRef.current.size === 0) setGesturing(false);
     const d = dragRef.current;
     dragRef.current = null;
+    if (gestureRef.current) {
+      if (pointersRef.current.size === 0) gestureRef.current = false;
+      return; // pincement : jamais de pose
+    }
     if (d?.moved) return; // c'était un déplacement, pas une pose
     const svg = e.currentTarget;
     const pt = svg.createSVGPoint();
@@ -453,8 +495,8 @@ export default function GameApp() {
 
       <div className="board-wrap">
         <svg className="board" viewBox={`0 0 ${SIZE} ${SIZE}`}
-          onPointerDown={onBoardPointerDown} onPointerMove={onBoardPointerMove} onPointerUp={onBoardPointerUp}
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
+          onPointerDown={onBoardPointerDown} onPointerMove={onBoardPointerMove} onPointerUp={onBoardPointerUp} onPointerCancel={onBoardPointerUp}
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, transition: gesturing ? "none" : undefined }}
           role="img" aria-label="Plateau Point Point 10 par 10">
           {Array.from({ length: 11 }, (_, i) => (
             <g key={i}>

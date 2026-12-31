@@ -42,11 +42,12 @@ body {
 }
 .chip.danger { border-color: var(--coral); color: var(--coral); }
 .logo-label {
-  background: #fffdf4; border-radius: 10px; padding: 8px 18px 2px;
+  background: #fffdf4; border-radius: 10px; padding: 10px 18px;
   box-shadow: 0 4px 14px rgba(0,0,0,.45); position: relative; text-align: center;
+  display: flex; justify-content: center; align-items: center; margin-inline: auto;
 }
 html[data-theme="night"] .logo-label { background: transparent; box-shadow: none; }
-.logo { width: 148px; height: auto; display: block; }
+.logo { width: 148px; height: auto; display: block; margin: 0 auto; }
 .logo.hide { display: none; }
 .slogan {
   font-family: "Caveat", cursive; font-size: 1.55rem; font-weight: 700;

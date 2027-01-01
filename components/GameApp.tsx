@@ -303,13 +303,13 @@ export default function GameApp() {
     const poll = async () => {
       const data = await api("findMatch", { name: pseudo, cadence }).catch(() => null);
       if (!alive) return;
-      if (data?.ok && data.game) acceptGame(data.game);
+      if (data?.ok && data.game) { play(sounds.join); acceptGame(data.game); }
       else if (data && !data.ok) setError(data.error || "Recherche impossible.");
     };
     void poll();
     const t = setInterval(poll, 450);
     return () => { alive = false; clearInterval(t); };
-  }, [screen, api, pseudo, cadence, acceptGame]);
+  }, [screen, api, pseudo, cadence, acceptGame, play]);
 
   // Signaler la fermeture d'onglet après un match.
   useEffect(() => {

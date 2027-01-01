@@ -562,7 +562,7 @@ export default function GameApp() {
             <h2>En attente de l'adversaire…</h2>
             <p>Le pile ou face démarrera dès que vous serez tous les deux dans le lobby.
               Cadence : {CADENCES.find((c) => c.id === game.cadence)?.label} ({CADENCES.find((c) => c.id === game.cadence)?.sub}).</p>
-            {nowTick - waitingSince > 20000 && (
+            {!game.code && nowTick - waitingSince > 20000 && (
               <button className="btn secondary" onClick={async () => {
                 await api("abandonWaiting", { gameId: game.id }).catch(() => {});
                 setGame(null); prevStatus.current = "";

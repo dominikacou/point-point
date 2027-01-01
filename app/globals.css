@@ -104,17 +104,21 @@ html[data-theme="night"] .error { color: var(--coral); }
 /* Panneau des scores */
 .score-panel { width: 100%; display: flex; align-items: stretch; gap: 8px; }
 .seat-card {
-  flex: 1; min-width: 0; border: 3px solid; border-radius: 12px; padding: 6px 10px;
-  background: var(--panel); display: flex; flex-direction: column; justify-content: center;
+  flex: 1; min-width: 0; border: 2px solid; border-radius: 8px; padding: 6px 10px;
+  background-color: var(--panel);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 17px, var(--sheet-line) 17px 18px),
+    repeating-linear-gradient(180deg, transparent 0 17px, var(--sheet-line) 17px 18px);
+  display: flex; flex-direction: column; justify-content: center;
 }
 .seat-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .seat-pseudo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
 .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-.absent { margin-left: auto; font-size: .8rem; color: #d93b2b; }
+.absent { margin-left: auto; font-size: .8rem; color: #e8710a; }
 .seat-clock { font-family: "Ranchers", cursive; font-size: 1.1rem; font-weight: 400; line-height: 1.05; white-space: nowrap; }
 .score-boxes { display: flex; align-items: center; gap: 4px; }
 .score-box {
-  background: #14141c; border-radius: 10px; width: 46px; height: 64px;
+  background: #101014; border: 2px solid #2a2a33; border-radius: 8px; width: 46px; height: 64px;
   display: flex; align-items: center; justify-content: center;
   font-family: "Ranchers", cursive; font-size: 2rem; font-weight: 400; line-height: 1;
 }

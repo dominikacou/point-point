@@ -26,7 +26,7 @@ const CADENCES: { id: Cadence; label: string; sub: string }[] = [
 const COLORS: Record<Color, string> = { blue: "#6EA0FF", coral: "#FF7568" };
 const CELL = 40, PAD = 30, SIZE = PAD * 2 + CELL * 10;
 
-// ---------- Sons synthétisés ----------
+// ---------- Sons synthétisés (identiques à la version Muse) ----------
 let audioCtx: AudioContext | null = null;
 let master: GainNode | null = null;
 function ctx(): AudioContext | null {
@@ -35,31 +35,87 @@ function ctx(): AudioContext | null {
     try {
       audioCtx = new AudioContext();
       const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 6;
       master = audioCtx.createGain();
-      master.gain.value = 1.6;
+      master.gain.value = 1;
       master.connect(comp).connect(audioCtx.destination);
     } catch { return null; }
   }
   if (audioCtx.state === "suspended") void audioCtx.resume();
   return audioCtx;
 }
-function tone(freq: number, at: number, dur: number, gain = 0.12, type: OscillatorType = "sine") {
+function tone(freq: number, at: number, dur: number, gain: number, type: OscillatorType = "sine", freqEnd?: number) {
   const ac = ctx(); if (!ac) return;
   const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.value = freq;
+  o.type = type;
   const t = ac.currentTime + at;
+  o.frequency.setValueAtTime(freq, t);
+  if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(gain, t + 0.012);
+  g.gain.linearRampToValueAtTime(gain, t + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(master ?? ac.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
+function noiseTap(at: number, gain: number) {
+  const ac = ctx(); if (!ac) return;
+  const len = Math.floor(ac.sampleRate * 0.045);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 850;
+  const g = ac.createGain(); const t = ac.currentTime + at;
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  src.connect(f).connect(g).connect(master ?? ac.destination);
+  src.start(t);
+}
 const sounds = {
-  poc() { tone(240, 0, 0.1, 0.32, "sine"); tone(480, 0, 0.06, 0.12, "triangle"); },
-  square(n = 1) { [523, 659, 784].forEach((f, i) => tone(f, i * 0.07, 0.22, 0.2, "triangle")); if (n > 1) tone(1047, 0.22, 0.3, 0.2, "triangle"); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.4, 0.22, "triangle")); },
-  lose() { tone(392, 0, 0.3, 0.18, "triangle"); tone(311, 0.22, 0.45, 0.18, "triangle"); },
-  driing() { tone(1568, 0, 0.5, 0.16, "sine"); tone(2093, 0.02, 0.4, 0.1, "sine"); tone(2637, 0.04, 0.3, 0.06, "sine"); },
+  poc(mine: boolean) {
+    const detune = 0.97 + Math.random() * 0.06;
+    if (mine) {
+      tone(430 * detune, 0, 0.13, 0.2, "sine", 150);
+      tone(860 * detune, 0, 0.07, 0.035, "triangle", 320);
+      noiseTap(0, 0.03);
+    } else {
+      tone(340 * detune, 0, 0.13, 0.13, "sine", 125);
+      noiseTap(0, 0.02);
+    }
+  },
+  square(count: number, mine: boolean, delay: number) {
+    const notes = mine ? [659.25, 880, 1108.73, 1318.51] : [587.33, 783.99, 987.77, 1174.66];
+    const vol = mine ? 0.11 : 0.085;
+    const n = Math.min(4, 1 + Math.max(1, count));
+    for (let i = 0; i < n; i++) {
+      tone(notes[i], delay + i * 0.07, 0.42, vol, "triangle");
+      tone(notes[i] * 2, delay + i * 0.07, 0.22, vol * 0.25, "sine");
+    }
+  },
+  win(delay: number) {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      tone(f, delay + i * 0.11, 0.55, 0.13, "triangle");
+      tone(f, delay + 0.48, 0.95, 0.045, "sine");
+    });
+  },
+  lose(delay: number) {
+    tone(392, delay, 0.5, 0.09, "triangle");
+    tone(329.63, delay + 0.2, 0.75, 0.09, "triangle");
+  },
+  draw(delay: number) {
+    tone(440, delay, 0.4, 0.09, "triangle");
+    tone(440, delay + 0.22, 0.6, 0.09, "triangle");
+  },
+  driing() {
+    const partials: [number, number, number][] = [
+      [1567.98, 0.075, 0.95], [3167.32, 0.038, 0.65],
+      [4296.27, 0.02, 0.42], [5895.6, 0.01, 0.28],
+    ];
+    for (const [at, mul] of [[0, 1], [0.15, 0.85]] as const) {
+      partials.forEach(([f, g, d]) => tone(f, at, d, g * mul, "sine"));
+      noiseTap(at, 0.012);
+    }
+  },
 };
 
 function fmtClock(ms: number | null): string {
@@ -94,6 +150,7 @@ export default function GameApp() {
   const prevSquares = useRef(0);
   const ownPredictedCount = useRef(0);
   const finishedSoundFor = useRef("");
+  const resignedRef = useRef(false);
   const receivedAt = useRef(Date.now());
   const dragRef = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
@@ -165,13 +222,16 @@ export default function GameApp() {
   // Sons et tampon selon les transitions d'état reçues du serveur.
   useEffect(() => {
     if (!game) return;
+    let opponentMoved = false;
     if (game.moves.length > prevMoves.current) {
       const fresh = game.moves.length - prevMoves.current;
       if (ownPredictedCount.current >= fresh) ownPredictedCount.current -= fresh;
-      else play(sounds.poc);
+      else { opponentMoved = true; play(() => sounds.poc(false)); }
     }
     if (game.squares.length > prevSquares.current && prevStatus.current) {
-      play(() => sounds.square(game.squares.length - prevSquares.current));
+      const freshSquares = game.squares.slice(prevSquares.current);
+      const mine = freshSquares.some((sq) => sq.player === game.you);
+      play(() => sounds.square(freshSquares.length, mine, mine ? 0.06 : 0.07));
     }
     if (game.status === "gouassou" && prevStatus.current !== "gouassou" && prevStatus.current) {
       setStamp(true);
@@ -182,11 +242,13 @@ export default function GameApp() {
       setEndReadyAt(Date.now() + 1000);
       if (finishedSoundFor.current !== game.id + game.version) {
         finishedSoundFor.current = game.id + game.version;
-        if (game.winner === game.you) play(sounds.win);
-        else if (game.winner !== -1) play(sounds.lose);
+        const delay = opponentMoved ? 0.4 : 0.05;
+        if (game.winner === game.you) play(() => sounds.win(delay));
+        else if (game.winner === -1) play(() => sounds.draw(delay));
+        else if (!resignedRef.current) play(() => sounds.lose(delay));
       }
     }
-    if (game.status === "waiting" && prevStatus.current !== "waiting") setWaitingSince(Date.now());
+    if (game.status === "waiting" && prevStatus.current !== "waiting") { setWaitingSince(Date.now()); resignedRef.current = false; }
     prevStatus.current = game.status;
     prevMoves.current = game.moves.length;
     prevSquares.current = game.squares.length;
@@ -268,7 +330,7 @@ export default function GameApp() {
     if (g.status === "gouassou" && g.flagged === g.you) return;
     const all = [...g.moves, ...predicted];
     if (all.some((m) => m.x === x && m.y === y)) return;
-    play(sounds.poc);
+    play(() => sounds.poc(true));
     ownPredictedCount.current++;
     setPredicted((p) => [...p, { x, y, player: g.you }]);
     sendChain.current = sendChain.current.then(async () => {
@@ -477,7 +539,7 @@ export default function GameApp() {
         color: filled ? "#1d1d2b" : undefined,
       }}>
         <div className="seat-name">
-          <span className="dot" style={{ background: color }} />
+          <span className="dot" style={{ background: filled ? "#fff" : color }} />
           <span className="seat-pseudo">{seat?.name || "En attente…"}{idx === you ? " (toi)" : ""}</span>
           {idx === opp && oppAbsent && <span className="absent">absent</span>}
         </div>
@@ -629,6 +691,7 @@ export default function GameApp() {
         <button className="chip" onClick={() => setView({ scale: 1, x: 0, y: 0 })}>Recentrer</button>
         {(game.status === "playing" || game.status === "gouassou") && (
           <button className="chip danger" onClick={async () => {
+            resignedRef.current = true;
             const data = await api("resign", { gameId: game.id });
             if (data.ok) acceptGame(data.game);
           }}>Abandonner</button>

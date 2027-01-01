@@ -16,8 +16,8 @@ export const POINTS = BOARD + 1; // angles par côté
 export const TOTAL_POINTS = POINTS * POINTS; // 121
 
 // Séquence de démarrage : pile ou face, révélation, décompte.
-export const COIN_MS = 2400;
-export const REVEAL_MS = 900;
+export const COIN_MS = 3200;
+export const REVEAL_MS = 0;
 export const COUNTDOWN_MS = 3000;
 export const START_SEQUENCE_MS = COIN_MS + REVEAL_MS + COUNTDOWN_MS;
 

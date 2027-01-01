@@ -603,7 +603,7 @@ export default function GameApp() {
                 style={{ transformOrigin: `${PAD + (s.x + 0.5) * CELL}px ${PAD + (s.y + 0.5) * CELL}px` }}>
                 <rect x={PAD + s.x * CELL} y={PAD + s.y * CELL} width={CELL} height={CELL}
                   fill={color} fillOpacity={0.18} stroke={color} strokeWidth={3} rx={3} />
-                <text x={PAD + (s.x + 0.5) * CELL - 3} y={PAD + (s.y + 0.5) * CELL + 7}
+                <text x={PAD + (s.x + 0.5) * CELL - 3} y={PAD + (s.y + 0.5) * CELL + 5}
                   textAnchor="middle" dominantBaseline="central" fill={color} className="square-number">
                   {s.number}
                 </text>
@@ -640,16 +640,36 @@ export default function GameApp() {
         )}
 
         {game.status === "starting" && (
-          <div className="overlay-card">
-            {seqElapsed < 2400 ? (
+          <div className="coin-overlay" role="status"
+            aria-label={seqElapsed < 3200 ? "Pile ou face en cours" : `Décompte : ${Math.max(1, 3 - Math.floor((seqElapsed - 3200) / 1000))}`}>
+            {seqElapsed < 3200 ? (
               <>
-                <div className="coin" aria-hidden>●</div>
-                <h2>Pile ou face…</h2>
+                <div className="coin-wrap" aria-hidden>
+                  <div className="coin" style={{ "--coin-end": game.starter === 0 ? "1440deg" : "1620deg" } as React.CSSProperties}>
+                    <div className="coin-face">
+                      <span className="coin-dot" style={{ background: "#6ea0ff" }} />
+                      Pile
+                    </div>
+                    <div className="coin-face coin-back">
+                      <span className="coin-dot" style={{ background: "#ff7568" }} />
+                      Face
+                    </div>
+                  </div>
+                </div>
+                <div className="coin-label" style={seqElapsed >= 2250 ? { color: game.starter === 0 ? "var(--coin-blue-text)" : "var(--coin-red-text)" } : undefined}>
+                  {seqElapsed >= 2250
+                    ? (game.starter === you ? "Vous commencez !" : "L'adversaire commence !")
+                    : "Pile ou face…"}
+                </div>
               </>
-            ) : seqElapsed < 3300 ? (
-              <h2>{game.starter === you ? "Vous commencez" : "L'adversaire commence"}</h2>
             ) : (
-              <div className="countdown">{Math.max(1, 3 - Math.floor((seqElapsed - 3300) / 1000))}</div>
+              <>
+                <div key={Math.max(1, 3 - Math.floor((seqElapsed - 3200) / 1000))} className="countdown"
+                  style={{ color: game.starter !== null && game.seats[game.starter] ? COLORS[game.seats[game.starter]!.color] : undefined }}>
+                  {Math.max(1, 3 - Math.floor((seqElapsed - 3200) / 1000))}
+                </div>
+                <div className="countdown-sub">{game.starter === you ? "Vous commencez…" : "L'adversaire commence…"}</div>
+              </>
             )}
           </div>
         )}

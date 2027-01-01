@@ -129,6 +129,8 @@ export default function GameApp() {
   }, []);
 
   const acceptGame = useCallback((g: GameView) => {
+    const cur = gameRef.current;
+    if (cur && cur.id === g.id && g.version < cur.version) return; // réponse périmée, hors ordre
     receivedAt.current = Date.now();
     setGame(g);
     setScreen("game");

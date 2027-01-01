@@ -141,4 +141,16 @@ check("Classic plateau plein", () => {
   assert.equal(g.moves.length, 121);
 });
 
+check("requête retardée : le temps n'est jamais décompté deux fois", () => {
+  const g = startedGame();
+  const t0 = g.playStartAt!;
+  settle(g, t0 + 10_000); // 10 s écoulées pour le joueur au trait
+  assert.equal(g.clocks[0], 50_000);
+  settle(g, t0 + 2_000); // horodatage périmé (file d'attente serveur)
+  assert.equal(g.clocks[0], 50_000);
+  settle(g, t0 + 11_000); // 1 s de plus, pas 9
+  assert.equal(g.clocks[0], 49_000);
+  assert.equal(g.status, "playing");
+});
+
 console.log(`\n${passed} tests moteur OK`);

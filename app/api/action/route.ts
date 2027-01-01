@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await withLock(async () => {
       const db = await getDb();
-      const now = Date.now();
+      let now = Date.now();
       return db.transaction(async (q) => {
         const reply = (g: GameState, you: number, extra: object = {}) =>
           ({ ok: true, game: publicGame(g, you), serverNow: Date.now(), ...extra });
@@ -181,6 +181,9 @@ export async function POST(req: NextRequest) {
             if (!body.gameId) return fail("Partie manquante.");
             const g = await loadGame(q, body.gameId, true);
             if (!g) return fail("Partie introuvable.", 404);
+            // Horloge fraîche après l'attente du verrou : un `now` capturé
+            // avant la file d'attente ferait reculer les pendules.
+            now = Date.now();
             const you = seatIndex(g, playerKey, secret);
             if (you < 0) return fail("Tu n'es pas joueur de cette partie.", 403);
             const seat = g.seats[you]!;

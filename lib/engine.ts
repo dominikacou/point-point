@@ -95,6 +95,10 @@ export function settle(g: GameState, now: number): void {
     g.version++;
   }
   if ((g.status === "playing" || g.status === "gouassou") && g.lastTickAt !== null) {
+    // Une requête retardée (horodatage antérieur au dernier tick) ne doit
+    // jamais faire reculer lastTickAt : le temps déjà décompté serait
+    // déduit une seconde fois au tick suivant.
+    if (now <= g.lastTickAt) return;
     const clock = g.clocks[g.turn];
     if (clock !== null) {
       const elapsed = Math.max(0, now - g.lastTickAt);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource/caveat/500.css";
 import "@fontsource/caveat/700.css";
 import "@fontsource/patrick-hand/400.css";
+import "@fontsource/ranchers/400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

@@ -49,17 +49,14 @@ body {
 html[data-theme="night"] .logo-label { background: transparent; box-shadow: none; }
 .logo { width: 148px; height: auto; display: block; margin: 0 auto; }
 .logo.hide { display: none; }
-.slogan {
-  font-family: "Caveat", cursive; font-size: 1.3rem; font-weight: 700;
-  color: #fff3da; text-align: center; margin: 0; text-shadow: 0 2px 6px rgba(0,0,0,.6);
-}
+.slogan { font-family: "Ranchers", cursive; font-size: 1.05rem; letter-spacing: .02em; text-align: center; margin: 0; color: #fff3da; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .panel {
   width: 100%; background: var(--panel); border-radius: 12px; padding: 16px;
   box-shadow: 0 6px 20px rgba(0,0,0,.4);
   background-image: repeating-linear-gradient(180deg, transparent 0 27px, var(--sheet-line) 27px 28px);
   display: flex; flex-direction: column; gap: 10px;
 }
-.panel h2 { margin: 0; font-family: "Caveat", cursive; font-size: 1.8rem; }
+.panel h2 { margin: 0; font-family: "Ranchers", cursive; font-size: 1.45rem; font-weight: 400; letter-spacing: .02em; }
 .field-label { font-size: 1.1rem; }
 .input {
   font: inherit; font-size: 1.1rem; padding: 9px 12px; border-radius: 8px;

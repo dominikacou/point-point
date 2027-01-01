@@ -326,10 +326,10 @@ export default function GameApp() {
         <p className="slogan">Mets tes points vite et forme le plus de carrés pour gagner !</p>
 
         {screen === "searching" ? (
-          <section className="panel">
+          <section className="panel search-panel">
             <h2>Recherche d'un adversaire…</h2>
             <p>{CADENCES.find((c) => c.id === cadence)?.label} — {CADENCES.find((c) => c.id === cadence)?.sub}</p>
-            <p className="muted">{Math.floor((nowTick - searchSince) / 1000)} s</p>
+            <p className="search-wait">Temps d'attente : {Math.floor((nowTick - searchSince) / 1000)} s</p>
             <button className="btn secondary" onClick={cancelSearch}>Annuler la recherche</button>
           </section>
         ) : (

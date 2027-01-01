@@ -194,3 +194,7 @@ html[data-theme="night"] .error { color: var(--coral); }
   .coin, .square-pop, .gouassou-stamp, .win-title, .lose-title, .confetti span { animation: none !important; }
   .board { transition: none; }
 }
+
+.search-panel { align-items: center; text-align: center; }
+.search-panel .btn { width: 100%; }
+.search-wait { font-family: "Caveat", cursive; font-size: 1.9rem; font-weight: 700; line-height: 1.1; margin: 0; }

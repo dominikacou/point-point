@@ -215,6 +215,7 @@ export async function POST(req: NextRequest) {
               if (other?.left) return fail("Ton adversaire a quitté le lobby.");
               seat.rematch = true;
               seat.left = false;
+              g.version++; // sinon un sync en vol écrase la demande côté client
               if (other?.rematch) resetForRematch(g, now);
             } else if (body.type === "leave") {
               settle(g, now);
@@ -222,6 +223,7 @@ export async function POST(req: NextRequest) {
               seat.left = true;
               seat.rematch = false;
               seat.present = false;
+              g.version++;
             } else if (body.type === "returnLobby") {
               seat.left = false;
               seat.present = true;

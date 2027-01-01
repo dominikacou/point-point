@@ -108,12 +108,12 @@ const sounds = {
   },
   driing() {
     const partials: [number, number, number][] = [
-      [1567.98, 0.075, 0.95], [3167.32, 0.038, 0.65],
-      [4296.27, 0.02, 0.42], [5895.6, 0.01, 0.28],
+      [1567.98, 0.22, 0.95], [3167.32, 0.11, 0.65],
+      [4296.27, 0.06, 0.42], [5895.6, 0.03, 0.28],
     ];
     for (const [at, mul] of [[0, 1], [0.15, 0.85]] as const) {
       partials.forEach(([f, g, d]) => tone(f, at, d, g * mul, "sine"));
-      noiseTap(at, 0.012);
+      noiseTap(at, 0.035);
     }
   },
 };
@@ -617,6 +617,7 @@ export default function GameApp() {
           ))}
         </svg>
 
+        {stamp && <div className="stamp-dim" aria-hidden />}
         {stamp && (
           <div className="gouassou-stamp" style={{ color: stampColor, borderColor: stampColor }}>
             GOUASSOU TIME !

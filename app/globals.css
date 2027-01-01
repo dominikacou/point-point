@@ -37,9 +37,23 @@ body {
 }
 .topbar { width: 100%; display: flex; justify-content: flex-end; gap: 8px; }
 .chip {
-  font: inherit; cursor: pointer; border: 2px solid rgba(255,255,255,.35);
-  background: rgba(0,0,0,.35); color: #fff7e8; border-radius: 999px; padding: 4px 12px;
+  font: inherit; cursor: pointer; border-radius: 14px; padding: 5px 14px;
+  border: 2.5px solid #1d2739; background: var(--paper); color: var(--ink);
+  box-shadow: 0 3px 0 #1d2739; transition: transform .06s, box-shadow .06s;
+  display: inline-flex; align-items: center; gap: 8px;
 }
+.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d2739; }
+.toggle-track {
+  width: 40px; height: 22px; border-radius: 999px; flex: none; position: relative;
+  border: 2px solid #1d2739; background: #ffe9a8; transition: background .2s;
+}
+.toggle-track.night { background: #1d2739; }
+.toggle-knob {
+  position: absolute; top: 1px; left: 1px; width: 16px; height: 16px; border-radius: 999px;
+  background: #fffdf4; border: 2px solid #1d2739; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; line-height: 1; transition: transform .2s;
+}
+.toggle-track.night .toggle-knob { transform: translateX(18px); }
 .chip.danger { border-color: var(--coral); color: var(--coral); }
 .logo-label {
   background: #fffdf4; border-radius: 10px; padding: 10px 18px;
@@ -305,9 +319,9 @@ html[data-theme="night"] { --coin-paper: #1e2a38; --coin-orange: #ffa94d; --coin
   75% { transform: translate(4px, -2px) rotate(4deg); }
 }
 .search-wait { font-family: "Ranchers", cursive; font-size: 1.5rem; font-weight: 400; line-height: 1.1; margin: 0; }
-html[data-theme="night"] .btn, html[data-theme="night"] .cadence {
+html[data-theme="night"] .btn, html[data-theme="night"] .cadence, html[data-theme="night"] .chip {
   border-color: #f4f6fb; box-shadow: 0 3px 0 #f4f6fb;
 }
-html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active {
+html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active, html[data-theme="night"] .chip:active {
   box-shadow: 0 1px 0 #f4f6fb;
 }

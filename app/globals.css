@@ -46,7 +46,7 @@ body {
 .chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d2739; }
 .toggle-track {
   width: 44px; height: 24px; border-radius: 999px; flex: none; position: relative; cursor: pointer; padding: 0;
-  border: 2.5px solid #1d2739; background: #a8dcff; transition: background .2s;
+  border: 2.5px solid #1d2739; background: #ffffff; transition: background .2s;
   box-shadow: 0 3px 0 #1d2739;
 }
 .toggle-track.night { background: #1d2739; }
@@ -55,10 +55,10 @@ html[data-theme="night"] .toggle-track { border-color: #f4f6fb; box-shadow: 0 2p
 html[data-theme="night"] .toggle-track:active { box-shadow: 0 1px 0 #f4f6fb; }
 .toggle-knob {
   position: absolute; top: 1px; left: 3px; width: 17px; height: 17px; border-radius: 999px;
-  background: #ffffff; border: none; display: flex; align-items: center; justify-content: center;
+  background: #29a8e0; border: none; display: flex; align-items: center; justify-content: center;
   font-size: 10px; line-height: 1; transition: transform .2s;
 }
-.toggle-track.night .toggle-knob { transform: translateX(16px); }
+.toggle-track.night .toggle-knob { transform: translateX(16px); background: #ffffff; }
 .chip.danger { border-color: var(--coral); color: var(--coral); }
 .logo-label {
   background: #fffdf4; border-radius: 10px; padding: 10px 18px;

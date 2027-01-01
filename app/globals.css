@@ -49,7 +49,7 @@ body {
 html[data-theme="night"] .logo-label { background: transparent; box-shadow: none; }
 .logo { width: 148px; height: auto; display: block; margin: 0 auto; }
 .logo.hide { display: none; }
-.slogan { font-family: "Ranchers", cursive; font-size: 1.05rem; letter-spacing: .02em; text-align: center; margin: 0; color: #fff3da; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.slogan { font-family: "Ranchers", cursive; font-size: min(1.05rem, 3.35vw); letter-spacing: .01em; white-space: nowrap; text-align: center; margin: 0; color: #fff3da; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .panel {
   width: 100%; background: var(--panel); border-radius: 12px; padding: 16px;
   box-shadow: 0 6px 20px rgba(0,0,0,.4);

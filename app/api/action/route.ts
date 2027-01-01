@@ -114,12 +114,30 @@ export async function POST(req: NextRequest) {
           case "joinRoom": {
             const code = (body.code || "").trim().toUpperCase();
             const r = await q<{ state: GameState }>(
-              "SELECT state FROM games WHERE code = $1 AND status NOT IN ('finished','cancelled') ORDER BY updated_at DESC LIMIT 1 FOR UPDATE", [code]);
+              "SELECT state FROM games WHERE code = $1 AND status <> 'cancelled' ORDER BY updated_at DESC LIMIT 1 FOR UPDATE", [code]);
             const g = r.rows[0]?.state;
             if (!g) return fail("Salon introuvable. Vérifie le code du salon.", 404);
             const mine = seatIndex(g, playerKey, secret);
-            if (mine >= 0) return reply(g, mine);
-            if (g.seats[0] && g.seats[1]) return fail("Ce salon est déjà complet.");
+            if (mine >= 0) {
+              // Retour dans le lobby après l'avoir quitté (lien partagé) :
+              // on efface le départ pour que la revanche redevienne possible.
+              if (g.seats[mine]!.left) {
+                g.seats[mine]!.left = false; g.updatedAt = now; g.version++;
+                await saveGame(q, g);
+              }
+              return reply(g, mine);
+            }
+            if (g.seats[0] && g.seats[1]) {
+              // Partie terminée et un siège libéré : le lien permet de reprendre la place.
+              const free = g.status === "finished" ? g.seats.findIndex((st) => st?.left) : -1;
+              if (free < 0) return fail("Ce salon est déjà complet.");
+              const color = g.seats[free]!.color;
+              g.seats[free] = makeSeat(playerKey, secret, cleanName(body.name), color, now);
+              g.seats.forEach((st) => { if (st) st.rematch = false; });
+              g.updatedAt = now; g.version++;
+              await saveGame(q, g);
+              return reply(g, free);
+            }
             const idx = g.seats[0] ? 1 : 0;
             g.seats[idx] = makeSeat(playerKey, secret, cleanName(body.name), idx === 0 ? "blue" : "coral", now);
             g.updatedAt = now; g.version++;

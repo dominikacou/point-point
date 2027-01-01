@@ -139,6 +139,7 @@ export default function GameApp() {
   const [waitingSince, setWaitingSince] = useState(0);
   const [stamp, setStamp] = useState(false);
   const [endReadyAt, setEndReadyAt] = useState(0);
+  const [endMinimized, setEndMinimized] = useState(false);
   const [predicted, setPredicted] = useState<Move[]>([]);
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
 
@@ -239,6 +240,7 @@ export default function GameApp() {
       setTimeout(() => setStamp(false), 1500);
     }
     if (game.status === "finished" && prevStatus.current !== "finished") {
+      setEndMinimized(false);
       setEndReadyAt(Date.now() + 1000);
       if (finishedSoundFor.current !== game.id + game.version) {
         finishedSoundFor.current = game.id + game.version;
@@ -248,6 +250,7 @@ export default function GameApp() {
         else if (!resignedRef.current) play(() => sounds.lose(delay));
       }
     }
+    if (game.status === "finished" && game.seats[1 - game.you]?.rematch && !game.seats[1 - game.you]?.left) setEndMinimized(false);
     if (game.status === "waiting" && prevStatus.current !== "waiting") { setWaitingSince(Date.now()); resignedRef.current = false; }
     prevStatus.current = game.status;
     prevMoves.current = game.moves.length;
@@ -603,7 +606,7 @@ export default function GameApp() {
                 style={{ transformOrigin: `${PAD + (s.x + 0.5) * CELL}px ${PAD + (s.y + 0.5) * CELL}px` }}>
                 <rect x={PAD + s.x * CELL} y={PAD + s.y * CELL} width={CELL} height={CELL}
                   fill={color} fillOpacity={0.18} stroke={color} strokeWidth={3} rx={3} />
-                <text x={PAD + (s.x + 0.5) * CELL - 3} y={PAD + (s.y + 0.5) * CELL + 5}
+                <text x={PAD + (s.x + 0.5) * CELL - 3} y={PAD + (s.y + 0.5) * CELL + 3.5}
                   textAnchor="middle" dominantBaseline="central" fill={color} className="square-number">
                   {s.number}
                 </text>
@@ -674,8 +677,18 @@ export default function GameApp() {
           </div>
         )}
 
-        {game.status === "finished" && (
+        {game.status === "finished" && endMinimized && (
+          <button className="end-mini" onClick={() => setEndMinimized(false)} aria-label="Réafficher l'écran de fin">
+            <span className="end-mini-title">
+              {game.winner === -1 ? "Match nul !" : game.winner === you ? "Tu gagnes !" : "Tu perds…"}
+            </span>
+            <span className="end-mini-score">{display.scores[0]} – {display.scores[1]}</span>
+            <span aria-hidden>▴</span>
+          </button>
+        )}
+        {game.status === "finished" && !endMinimized && (
           <div className="overlay-card end-card">
+            <button className="end-minimize" onClick={() => setEndMinimized(true)} aria-label="Réduire l'écran de fin">▾</button>
             {game.winner === you && (
               <div className="confetti" aria-hidden>
                 {confetti.map((c, i) => (

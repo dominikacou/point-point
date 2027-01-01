@@ -55,7 +55,7 @@ html[data-theme="night"] .toggle-track { border-color: #f4f6fb; box-shadow: 0 2p
 html[data-theme="night"] .toggle-track:active { box-shadow: 0 1px 0 #f4f6fb; }
 .toggle-knob {
   position: absolute; top: 1px; left: 1px; width: 17px; height: 17px; border-radius: 999px;
-  background: #fffdf4; border: 2px solid #1d2739; display: flex; align-items: center; justify-content: center;
+  background: #ffffff; border: none; display: flex; align-items: center; justify-content: center;
   font-size: 10px; line-height: 1; transition: transform .2s;
 }
 .toggle-track.night .toggle-knob { transform: translateX(20px); }
@@ -335,4 +335,4 @@ html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active, 
 .invite-text { font-size: 1.3rem; margin: 8px 0 18px; }
 .invite-actions { display: flex; flex-direction: column; gap: 10px; }
 
-.sun-icon { width: 15px; height: 15px; display: block; }
+.sun-icon { width: 12px; height: 12px; display: block; }

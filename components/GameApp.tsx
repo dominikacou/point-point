@@ -557,9 +557,9 @@ export default function GameApp() {
       <div className="score-panel">
         {seatCard(0)}
         <div className="score-boxes">
-          <div className="score-box" style={{ color: game.seats[0] ? COLORS[game.seats[0].color] : "#fff" }}><span className="score-digit">{display.scores[0]}</span></div>
+          <div className="score-box" style={{ color: game.seats[0] ? COLORS[game.seats[0].color] : "#fff", borderColor: game.seats[0] ? COLORS[game.seats[0].color] : "#2a2a33" }}><span className="score-digit">{display.scores[0]}</span></div>
           <span className="score-dash">–</span>
-          <div className="score-box" style={{ color: game.seats[1] ? COLORS[game.seats[1].color] : "#fff" }}><span className="score-digit">{display.scores[1]}</span></div>
+          <div className="score-box" style={{ color: game.seats[1] ? COLORS[game.seats[1].color] : "#fff", borderColor: game.seats[1] ? COLORS[game.seats[1].color] : "#2a2a33" }}><span className="score-digit">{display.scores[1]}</span></div>
         </div>
         {seatCard(1)}
       </div>

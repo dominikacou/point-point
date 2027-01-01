@@ -694,7 +694,7 @@ export default function GameApp() {
           </button>
         )}
         {game.status === "finished" && (
-          <div className="overlay-card end-card" style={endMinimized ? { display: "none" } : undefined}>
+          <div className="overlay-card end-card" style={endMinimized ? { visibility: "hidden", pointerEvents: "none" } : undefined}>
             <button className="end-minimize" onClick={() => setEndMinimized(true)} aria-label="Réduire l'écran de fin">▾</button>
             {game.winner === you && (
               <div className="confetti" aria-hidden>

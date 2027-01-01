@@ -207,3 +207,9 @@ html[data-theme="night"] .error { color: var(--coral); }
 .search-panel { align-items: center; text-align: center; }
 .search-panel .btn { width: 100%; }
 .search-wait { font-family: "Ranchers", cursive; font-size: 1.5rem; font-weight: 400; line-height: 1.1; margin: 0; }
+html[data-theme="night"] .btn, html[data-theme="night"] .cadence {
+  border-color: #f4f6fb; box-shadow: 0 5px 0 #f4f6fb;
+}
+html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active {
+  box-shadow: 0 2px 0 #f4f6fb;
+}

@@ -175,6 +175,8 @@ export default function GameApp() {
     setPseudo(localStorage.getItem("pp-pseudo") || "");
     setTheme((localStorage.getItem("pp-theme") as "day" | "night") || "day");
     setSoundOn(localStorage.getItem("pp-sound") !== "off");
+    const salon = new URLSearchParams(window.location.search).get("salon");
+    if (salon) setJoinCode(salon.toUpperCase().slice(0, 5));
     const t = setInterval(() => setNowTick(Date.now()), 100);
     return () => clearInterval(t);
   }, []);
@@ -579,7 +581,13 @@ export default function GameApp() {
       {game.code && game.status === "waiting" && (
         <div className="banner">
           Code du salon : <strong>{game.code}</strong>
-          <button className="chip" onClick={() => navigator.clipboard?.writeText(game.code!)}>Copier le code du salon</button>
+          <button className="chip" onClick={() => navigator.clipboard?.writeText(game.code!)}>Copier</button>
+          <button className="chip" onClick={async () => {
+            const url = `${window.location.origin}/?salon=${game.code}`;
+            const text = `Rejoins mon salon Point Point ! Code du salon : ${game.code}`;
+            if (navigator.share) { try { await navigator.share({ title: "Point Point", text, url }); } catch { /* partage annulé */ } }
+            else await navigator.clipboard?.writeText(`${text}\n${url}`);
+          }}>Partager le salon</button>
         </div>
       )}
       {game.status === "finished" && oppSeat?.rematch && !oppSeat.left && (

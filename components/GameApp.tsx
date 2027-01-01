@@ -27,9 +27,18 @@ const CELL = 40, PAD = 30, SIZE = PAD * 2 + CELL * 10;
 
 // ---------- Sons synthétisés ----------
 let audioCtx: AudioContext | null = null;
+let master: GainNode | null = null;
 function ctx(): AudioContext | null {
   if (typeof window === "undefined") return null;
-  if (!audioCtx) { try { audioCtx = new AudioContext(); } catch { return null; } }
+  if (!audioCtx) {
+    try {
+      audioCtx = new AudioContext();
+      const comp = audioCtx.createDynamicsCompressor();
+      master = audioCtx.createGain();
+      master.gain.value = 1.6;
+      master.connect(comp).connect(audioCtx.destination);
+    } catch { return null; }
+  }
   if (audioCtx.state === "suspended") void audioCtx.resume();
   return audioCtx;
 }
@@ -41,15 +50,15 @@ function tone(freq: number, at: number, dur: number, gain = 0.12, type: Oscillat
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(gain, t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ac.destination);
+  o.connect(g).connect(master ?? ac.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
 const sounds = {
-  poc() { tone(210, 0, 0.09, 0.16, "sine"); tone(420, 0, 0.05, 0.05, "triangle"); },
-  square(n = 1) { [523, 659, 784].forEach((f, i) => tone(f, i * 0.07, 0.22, 0.1, "triangle")); if (n > 1) tone(1047, 0.22, 0.3, 0.1, "triangle"); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.4, 0.11, "triangle")); },
-  lose() { tone(392, 0, 0.3, 0.09, "triangle"); tone(311, 0.22, 0.45, 0.09, "triangle"); },
-  driing() { tone(1568, 0, 0.5, 0.08, "sine"); tone(2093, 0.02, 0.4, 0.05, "sine"); tone(2637, 0.04, 0.3, 0.03, "sine"); },
+  poc() { tone(240, 0, 0.1, 0.32, "sine"); tone(480, 0, 0.06, 0.12, "triangle"); },
+  square(n = 1) { [523, 659, 784].forEach((f, i) => tone(f, i * 0.07, 0.22, 0.2, "triangle")); if (n > 1) tone(1047, 0.22, 0.3, 0.2, "triangle"); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.4, 0.22, "triangle")); },
+  lose() { tone(392, 0, 0.3, 0.18, "triangle"); tone(311, 0.22, 0.45, 0.18, "triangle"); },
+  driing() { tone(1568, 0, 0.5, 0.16, "sine"); tone(2093, 0.02, 0.4, 0.1, "sine"); tone(2637, 0.04, 0.3, 0.06, "sine"); },
 };
 
 function fmtClock(ms: number | null): string {
@@ -108,6 +117,12 @@ export default function GameApp() {
     setSoundOn(localStorage.getItem("pp-sound") !== "off");
     const t = setInterval(() => setNowTick(Date.now()), 100);
     return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const unlock = () => { ctx(); };
+    window.addEventListener("pointerdown", unlock);
+    return () => window.removeEventListener("pointerdown", unlock);
   }, []);
 
   useEffect(() => {

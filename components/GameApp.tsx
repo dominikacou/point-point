@@ -665,9 +665,14 @@ export default function GameApp() {
             );
           })}
           {display.moves.map((m, i) => (
-            <circle key={i} cx={PAD + m.x * CELL} cy={PAD + m.y * CELL} r={9}
-              fill={COLORS[game.seats[m.player]?.color || "blue"]}
-              stroke={i === display.moves.length - 1 ? "#fff" : "none"} strokeWidth={2} />
+            <g key={i}>
+              {i === display.moves.length - 1 && (
+                <circle cx={PAD + m.x * CELL} cy={PAD + m.y * CELL} r={14}
+                  fill="none" stroke="#e8710a" strokeWidth={3} />
+              )}
+              <circle cx={PAD + m.x * CELL} cy={PAD + m.y * CELL} r={9}
+                fill={COLORS[game.seats[m.player]?.color || "blue"]} />
+            </g>
           ))}
         </svg>
 

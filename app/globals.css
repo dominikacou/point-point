@@ -336,3 +336,9 @@ html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active, 
 .invite-actions { display: flex; flex-direction: column; gap: 10px; }
 
 .sun-icon { width: 12px; height: 12px; display: block; }
+
+.welcome-veil { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.72);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+.welcome-text { font-family: "Ranchers", cursive; font-size: 2rem; color: #fff; margin: 0; }
+.welcome-logo { width: min(240px, 70vw); height: auto; }
+.welcome-btn { width: min(300px, 85vw); }

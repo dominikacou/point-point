@@ -143,6 +143,8 @@ export default function GameApp() {
   const [error, setError] = useState("");
   const [game, setGame] = useState<GameView | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => { if (!localStorage.getItem("pp-welcomed")) setWelcome(true); }, []);
   const [invite, setInvite] = useState<{ code: string; host: string } | null>(null);
   const [nowTick, setNowTick] = useState(Date.now());
   const [searchSince, setSearchSince] = useState(0);
@@ -446,6 +448,15 @@ export default function GameApp() {
   if (screen === "home" || screen === "searching") {
     return (
       <main className="page">
+        {welcome && screen === "home" && (
+          <div className="welcome-veil" role="dialog" aria-label="Bienvenue sur Point Point">
+            <p className="welcome-text">Bienvenue sur</p>
+            <img src={LOGO_WHITE} alt="Point Point" className="welcome-logo" />
+            <button className="btn primary welcome-btn" onClick={() => {
+              localStorage.setItem("pp-welcomed", "1"); setWelcome(false); setRulesOpen(true);
+            }}>Lire les règles</button>
+          </div>
+        )}
         {header}
         <div className="logo-label">
           {/* Les deux variantes sont préchargées, bascule par visibilité. */}

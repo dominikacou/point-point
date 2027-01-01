@@ -476,7 +476,7 @@ export default function GameApp() {
   const seqElapsed = game.sequenceStartAt ? serverNow - game.sequenceStartAt : 0;
   const endInert = nowTick < endReadyAt;
   const winnerSeat = game.winner !== null && game.winner >= 0 ? game.seats[game.winner] : null;
-  const winnerColor = winnerSeat ? COLORS[winnerSeat.color] : undefined;
+  const winnerColor = mySeat ? COLORS[mySeat.color] : undefined;
   const endTitle = game.winner === -1 ? "Match nul !" : game.winner === you ? "Tu gagnes !"
     : `${winnerSeat?.name ?? "L'adversaire"} a gagné…`;
 

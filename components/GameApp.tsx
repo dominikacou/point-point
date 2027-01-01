@@ -106,6 +106,14 @@ const sounds = {
     tone(440, delay, 0.4, 0.09, "triangle");
     tone(440, delay + 0.22, 0.6, 0.09, "triangle");
   },
+  join() {
+    // Ding-dong d'arrivée dans le salon, pour alerter l'hôte.
+    tone(987.77, 0, 0.5, 0.16, "triangle");
+    tone(1975.53, 0, 0.3, 0.05, "sine");
+    tone(1318.51, 0.16, 0.65, 0.16, "triangle");
+    tone(2637.02, 0.16, 0.4, 0.05, "sine");
+    noiseTap(0, 0.02);
+  },
   driing() {
     const partials: [number, number, number][] = [
       [1567.98, 0.22, 0.95], [3167.32, 0.11, 0.65],
@@ -148,6 +156,7 @@ export default function GameApp() {
   const serverOffset = useRef(0);
   const sendChain = useRef<Promise<unknown>>(Promise.resolve());
   const prevStatus = useRef("");
+  const prevOppPresent = useRef(false);
   const rematchExpandedFor = useRef("");
   const prevMoves = useRef(0);
   const prevSquares = useRef(0);
@@ -264,6 +273,9 @@ export default function GameApp() {
       rematchExpandedFor.current = game.id;
       setEndMinimized(false);
     }
+    const oppPresent = !!game.seats[1 - game.you];
+    if (oppPresent && !prevOppPresent.current && prevStatus.current === "waiting") play(sounds.join);
+    prevOppPresent.current = oppPresent;
     if (game.status === "waiting" && prevStatus.current !== "waiting") { setWaitingSince(Date.now()); resignedRef.current = false; }
     prevStatus.current = game.status;
     prevMoves.current = game.moves.length;

@@ -475,6 +475,10 @@ export default function GameApp() {
     (game.status === "playing" || game.status === "gouassou");
   const seqElapsed = game.sequenceStartAt ? serverNow - game.sequenceStartAt : 0;
   const endInert = nowTick < endReadyAt;
+  const winnerSeat = game.winner !== null && game.winner >= 0 ? game.seats[game.winner] : null;
+  const winnerColor = winnerSeat ? COLORS[winnerSeat.color] : undefined;
+  const endTitle = game.winner === -1 ? "Match nul !" : game.winner === you ? "Tu gagnes !"
+    : `${winnerSeat?.name ?? "L'adversaire"} a gagné…`;
 
   const clampView = (v: { scale: number; x: number; y: number }, size: number) => {
     const max = Math.max(0, (v.scale - 1) * size / 2);
@@ -685,16 +689,16 @@ export default function GameApp() {
         )}
 
         {game.status === "finished" && endMinimized && (
-          <button className="end-mini" onClick={() => setEndMinimized(false)} aria-label="Réafficher l'écran de fin">
-            <span className="end-mini-title">
-              {game.winner === -1 ? "Match nul !" : game.winner === you ? "Tu gagnes !" : "Tu perds…"}
+          <button className="end-mini" onClick={() => setEndMinimized(false)} aria-label="Réafficher l'écran de fin" style={winnerColor ? { borderColor: winnerColor } : undefined}>
+            <span className="end-mini-title" style={winnerColor ? { color: winnerColor } : undefined}>
+              {endTitle}
             </span>
             <span className="end-mini-score">{display.scores[0]} – {display.scores[1]}</span>
             <span aria-hidden>▴</span>
           </button>
         )}
         {game.status === "finished" && (
-          <div className="overlay-card end-card" style={endMinimized ? { visibility: "hidden", pointerEvents: "none" } : undefined}>
+          <div className="overlay-card end-card" style={{ ...(endMinimized ? { visibility: "hidden" as const, pointerEvents: "none" as const } : {}), ...(winnerColor ? { borderColor: winnerColor } : {}) }}>
             <button className="end-minimize" onClick={() => setEndMinimized(true)} aria-label="Réduire l'écran de fin">▾</button>
             {game.winner === you && (
               <div className="confetti" aria-hidden>
@@ -708,8 +712,8 @@ export default function GameApp() {
               </div>
             )}
             <h2 className={game.winner === you ? "win-title" : "lose-title"}
-              style={game.winner === you && game.seats[you] ? { color: game.seats[you]!.color === "blue" ? "var(--coin-blue-text)" : "var(--coin-red-text)" } : undefined}>
-              {game.winner === -1 ? "Match nul !" : game.winner === you ? "Tu gagnes !" : "Tu perds…"}
+              style={winnerColor ? { color: winnerColor } : undefined}>
+              {endTitle}
             </h2>
             <p>Score final : {display.scores[0]} – {display.scores[1]}</p>
             <div className="end-actions" style={{ pointerEvents: endInert ? "none" : "auto", opacity: endInert ? 0.6 : 1 }}>

@@ -143,6 +143,7 @@ export default function GameApp() {
   const [error, setError] = useState("");
   const [game, setGame] = useState<GameView | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [confirmResign, setConfirmResign] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [installDismissed, setInstallDismissed] = useState(false);
@@ -825,15 +826,28 @@ export default function GameApp() {
         <button className="chip" onClick={() => setView((v) => ({ ...v, scale: Math.max(1, v.scale - 0.25) }))}>－</button>
         <button className="chip" onClick={() => setView({ scale: 1, x: 0, y: 0 })}>Recentrer</button>
         {(game.status === "playing" || game.status === "gouassou") && (
-          <button className="chip danger" onClick={async () => {
-            resignedRef.current = true;
-            const data = await api("resign", { gameId: game.id });
-            if (data.ok) acceptGame(data.game);
-          }}>Abandonner</button>
+          <button className="chip danger" onClick={() => setConfirmResign(true)}>Abandonner</button>
         )}
         <button className="chip" onClick={() => leaveTo("home")}>Accueil</button>
       </div>
       <footer className="credit">Une idée originale de Work'D</footer>
+      {confirmResign && (
+        <div className="modal-backdrop" onClick={() => setConfirmResign(false)}>
+          <div className="modal-sheet confirm-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Confirmer l'abandon">
+            <h2>Abandonner la partie ?</h2>
+            <p>Tu perdras cette partie immédiatement.</p>
+            <div className="confirm-actions">
+              <button className="btn secondary" onClick={() => setConfirmResign(false)}>Continuer à jouer</button>
+              <button className="btn primary" onClick={async () => {
+                setConfirmResign(false);
+                resignedRef.current = true;
+                const data = await api("resign", { gameId: game.id });
+                if (data.ok) acceptGame(data.game);
+              }}>Oui, abandonner</button>
+            </div>
+          </div>
+        </div>
+      )}
       {rulesModal}
     </main>
   );

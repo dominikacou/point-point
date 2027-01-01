@@ -352,3 +352,6 @@ html[data-theme="night"] .install-banner { border-color: #f4f6fb; box-shadow: 0 
 .install-text { display: flex; flex-direction: column; flex: 1; text-align: left; }
 .install-btn { width: auto; padding: 8px 18px; }
 .install-close { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--ink); }
+
+.confirm-sheet { text-align: center; }
+.confirm-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }

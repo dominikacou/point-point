@@ -51,9 +51,17 @@ html[data-theme="night"] .logo-label { background: transparent; box-shadow: none
 .logo.hide { display: none; }
 .slogan { font-family: "Ranchers", cursive; font-size: min(1.05rem, 3.35vw); letter-spacing: .01em; white-space: nowrap; text-align: center; margin: 0; color: #fff3da; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .panel {
-  width: 100%; background: var(--panel); border-radius: 12px; padding: 16px;
+  width: 100%; background: var(--panel); border-radius: 12px; padding: 16px 16px 16px 46px;
   box-shadow: 0 6px 20px rgba(0,0,0,.4);
-  background-image: repeating-linear-gradient(180deg, transparent 0 27px, var(--sheet-line) 27px 28px);
+  background-image:
+    radial-gradient(circle at 16px 52px, rgba(0,0,0,.16) 0 8px, rgba(0,0,0,.05) 9px, transparent 10px),
+    radial-gradient(circle at 16px 172px, rgba(0,0,0,.16) 0 8px, rgba(0,0,0,.05) 9px, transparent 10px),
+    radial-gradient(circle at 16px 292px, rgba(0,0,0,.16) 0 8px, rgba(0,0,0,.05) 9px, transparent 10px),
+    radial-gradient(circle at 16px 412px, rgba(0,0,0,.16) 0 8px, rgba(0,0,0,.05) 9px, transparent 10px),
+    radial-gradient(circle at 16px 532px, rgba(0,0,0,.16) 0 8px, rgba(0,0,0,.05) 9px, transparent 10px),
+    linear-gradient(90deg, transparent 0 33px, var(--margin-line) 33px 35px, transparent 35px),
+    repeating-linear-gradient(90deg, transparent 0 27px, var(--sheet-line) 27px 28px),
+    repeating-linear-gradient(180deg, transparent 0 27px, var(--sheet-line) 27px 28px);
   display: flex; flex-direction: column; gap: 10px;
 }
 .panel h2 { margin: 0; font-family: "Ranchers", cursive; font-size: 1.45rem; font-weight: 400; letter-spacing: .02em; }

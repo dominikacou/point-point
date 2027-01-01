@@ -255,7 +255,7 @@ export default function GameApp() {
   };
   const leaveTo = async (dest: "home" | "searching") => {
     const g = gameRef.current;
-    if (g) await api("leave", { gameId: g.id }).catch(() => {});
+    if (g) await api(g.status === "waiting" ? "abandonWaiting" : "leave", { gameId: g.id }).catch(() => {});
     setGame(null); setPredicted([]); prevStatus.current = "";
     if (dest === "searching") { setSearchSince(Date.now()); setScreen("searching"); }
     else setScreen("home");

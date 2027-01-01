@@ -130,7 +130,13 @@ export async function POST(req: NextRequest) {
           case "findMatch": {
             // Réconciliation : déjà assis dans une partie active → on y retourne.
             const existing = await findActiveGameFor(q, playerKey, secret);
-            if (existing) {
+            if (existing && existing.status === "waiting" && !(existing.seats[0] && existing.seats[1])) {
+              // Salon entre amis abandonné en attente : la recherche publique
+              // ne doit pas y ramener (et son code ne doit pas réapparaître).
+              existing.status = "cancelled"; existing.version++; existing.updatedAt = now;
+              await saveGame(q, existing);
+              await q("DELETE FROM match_queue WHERE game_id = $1", [existing.id]);
+            } else if (existing) {
               settle(existing, now);
               await saveGame(q, existing);
               return reply(existing, seatIndex(existing, playerKey, secret));

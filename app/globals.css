@@ -127,8 +127,6 @@ html[data-theme="night"] .error { color: var(--coral); }
     radial-gradient(circle at 9px 37.5%, rgba(0,0,0,.25) 4px, transparent 5px),
     radial-gradient(circle at 9px 62.5%, rgba(0,0,0,.25) 4px, transparent 5px),
     radial-gradient(circle at 9px 87.5%, rgba(0,0,0,.25) 4px, transparent 5px),
-    linear-gradient(90deg, transparent 0 12px, var(--margin-line) 12px 14px, transparent 14px),
-    repeating-linear-gradient(180deg, transparent 0 39px, var(--sheet-line) 39px 40px),
     var(--paper);
   touch-action: none;
 }

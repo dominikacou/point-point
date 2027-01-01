@@ -350,7 +350,11 @@ export default function GameApp() {
 
         {screen === "searching" ? (
           <section className="panel search-panel">
-            <h2>Recherche d'un adversaire…</h2>
+            <svg className="search-pencil" viewBox="0 0 64 64" aria-hidden>
+              <path d="M46 6l12 12L24 52l-14 4 4-14z" fill="none" stroke="#e8710a" strokeWidth="4" strokeLinejoin="round" />
+              <path d="M40 12l12 12M14 46l4 4" fill="none" stroke="#e8710a" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+            <h2>On cherche un adversaire…</h2>
             <p>{CADENCES.find((c) => c.id === cadence)?.label} — {CADENCES.find((c) => c.id === cadence)?.sub}</p>
             <p className="search-wait">Temps d'attente : {Math.floor((nowTick - searchSince) / 1000)} s</p>
             <button className="btn secondary" onClick={cancelSearch}>Annuler la recherche</button>

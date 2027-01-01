@@ -344,3 +344,11 @@ html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active, 
 .welcome-btn { width: min(300px, 85vw); }
 
 @media (min-width: 700px) { .welcome-text { font-size: 4.5rem; } }
+
+.install-banner { display: flex; align-items: center; gap: 12px; width: min(520px, 92vw); margin: 18px auto 0;
+  background: var(--paper); border: 2.5px solid #1d2739; border-radius: 14px; box-shadow: 0 3px 0 #1d2739; padding: 12px 14px; }
+html[data-theme="night"] .install-banner { border-color: #f4f6fb; box-shadow: 0 2px 0 #f4f6fb; }
+.install-icon { font-size: 1.4rem; }
+.install-text { display: flex; flex-direction: column; flex: 1; text-align: left; }
+.install-btn { width: auto; padding: 8px 18px; }
+.install-close { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--ink); }

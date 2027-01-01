@@ -144,6 +144,17 @@ export default function GameApp() {
   const [game, setGame] = useState<GameView | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [welcome, setWelcome] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [installDismissed, setInstallDismissed] = useState(false);
+  const [isIos, setIsIos] = useState(false);
+  useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone;
+    if (standalone || localStorage.getItem("pp-install-dismissed")) { setInstallDismissed(true); return; }
+    setIsIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    const onPrompt = (e: any) => { e.preventDefault(); setInstallPrompt(e); };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
   useEffect(() => { if (!localStorage.getItem("pp-welcomed")) setWelcome(true); }, []);
   const [invite, setInvite] = useState<{ code: string; host: string } | null>(null);
   const [nowTick, setNowTick] = useState(Date.now());
@@ -502,6 +513,26 @@ export default function GameApp() {
             </div>
             {error && <p className="error" role="alert">{error}</p>}
           </section>
+        )}
+        {!installDismissed && (installPrompt || isIos) && (
+          <div className="install-banner">
+            <span className="install-icon" aria-hidden>⬇</span>
+            <div className="install-text">
+              <strong>Installer Point Point</strong>
+              <span>{isIos && !installPrompt ? "Partager → « Sur l'écran d'accueil »" : "Accès direct depuis l'écran d'accueil."}</span>
+            </div>
+            {installPrompt && (
+              <button className="btn primary install-btn" onClick={async () => {
+                installPrompt.prompt();
+                const choice = await installPrompt.userChoice.catch(() => null);
+                if (choice?.outcome === "accepted") setInstallDismissed(true);
+                setInstallPrompt(null);
+              }}>Installer</button>
+            )}
+            <button className="install-close" aria-label="Fermer" onClick={() => {
+              localStorage.setItem("pp-install-dismissed", "1"); setInstallDismissed(true);
+            }}>✕</button>
+          </div>
         )}
         <footer className="credit">Une idée originale de Work'D</footer>
         {rulesModal}

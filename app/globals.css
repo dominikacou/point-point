@@ -330,3 +330,7 @@ html[data-theme="night"] .btn, html[data-theme="night"] .cadence, html[data-them
 html[data-theme="night"] .btn:active, html[data-theme="night"] .cadence:active, html[data-theme="night"] .chip:active {
   box-shadow: 0 1px 0 #f4f6fb;
 }
+
+.invite-sheet { text-align: center; }
+.invite-text { font-size: 1.3rem; margin: 8px 0 18px; }
+.invite-actions { display: flex; flex-direction: column; gap: 10px; }

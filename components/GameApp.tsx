@@ -134,6 +134,7 @@ export default function GameApp() {
   const [error, setError] = useState("");
   const [game, setGame] = useState<GameView | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [invite, setInvite] = useState<{ code: string; host: string } | null>(null);
   const [nowTick, setNowTick] = useState(Date.now());
   const [searchSince, setSearchSince] = useState(0);
   const [waitingSince, setWaitingSince] = useState(0);
@@ -175,8 +176,13 @@ export default function GameApp() {
     setPseudo(localStorage.getItem("pp-pseudo") || "");
     setTheme((localStorage.getItem("pp-theme") as "day" | "night") || "day");
     setSoundOn(localStorage.getItem("pp-sound") !== "off");
-    const salon = new URLSearchParams(window.location.search).get("salon");
-    if (salon) setJoinCode(salon.toUpperCase().slice(0, 5));
+    const params = new URLSearchParams(window.location.search);
+    const salon = params.get("salon");
+    if (salon) {
+      const code = salon.toUpperCase().slice(0, 5);
+      setJoinCode(code);
+      setInvite({ code, host: params.get("host") || "" });
+    }
     const t = setInterval(() => setNowTick(Date.now()), 100);
     return () => clearInterval(t);
   }, []);
@@ -316,9 +322,9 @@ export default function GameApp() {
     const data = await api("createRoom", { name: pseudo, cadence });
     if (data.ok) acceptGame(data.game); else setError(data.error);
   };
-  const joinRoom = async () => {
+  const joinRoom = async (codeOverride?: string) => {
     ctx(); setError(""); localStorage.setItem("pp-pseudo", pseudo);
-    const data = await api("joinRoom", { name: pseudo, code: joinCode });
+    const data = await api("joinRoom", { name: pseudo, code: codeOverride ?? joinCode });
     if (data.ok) acceptGame(data.game); else setError(data.error);
   };
   const cancelSearch = async () => {
@@ -398,6 +404,18 @@ export default function GameApp() {
     </div>
   );
 
+
+  const inviteModal = invite && (
+    <div className="modal-backdrop" onClick={() => setInvite(null)}>
+      <div className="modal-sheet invite-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Invitation à rejoindre un salon">
+        <p className="invite-text">Voulez-vous rejoindre le salon{invite.host ? <> de <strong>{invite.host}</strong></> : ""} ?</p>
+        <div className="invite-actions">
+          <button className="btn primary" onClick={async () => { const code = invite.code; setInvite(null); await joinRoom(code); }}>Rejoindre</button>
+          <button className="btn secondary" onClick={() => setInvite(null)}>Non</button>
+        </div>
+      </div>
+    </div>
+  );
   const rulesModal = rulesOpen && (
     <div className="modal-backdrop" onClick={() => setRulesOpen(false)}>
       <div className="modal-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Règles du jeu">
@@ -456,13 +474,14 @@ export default function GameApp() {
             <div className="join-row">
               <input className="input" value={joinCode} maxLength={5} placeholder="Code du salon"
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())} aria-label="Code du salon" />
-              <button className="btn secondary" onClick={joinRoom} disabled={joinCode.trim().length < 4}>Rejoindre</button>
+              <button className="btn secondary" onClick={() => joinRoom()} disabled={joinCode.trim().length < 4}>Rejoindre</button>
             </div>
             {error && <p className="error" role="alert">{error}</p>}
           </section>
         )}
         <footer className="credit">Une idée originale de Work'D</footer>
         {rulesModal}
+        {inviteModal}
       </main>
     );
   }
@@ -583,7 +602,7 @@ export default function GameApp() {
           Code du salon : <strong>{game.code}</strong>
           <button className="chip" onClick={() => navigator.clipboard?.writeText(game.code!)}>Copier</button>
           <button className="chip" onClick={async () => {
-            const url = `${window.location.origin}/?salon=${game.code}`;
+            const url = `${window.location.origin}/?salon=${game.code}&host=${encodeURIComponent(mySeat?.name ?? "")}`;
             const text = `Rejoins mon salon Point Point ! Code du salon : ${game.code}`;
             if (navigator.share) { try { await navigator.share({ title: "Point Point", text, url }); } catch { /* partage annulé */ } }
             else await navigator.clipboard?.writeText(`${text}\n${url}`);

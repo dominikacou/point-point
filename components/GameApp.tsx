@@ -377,9 +377,11 @@ export default function GameApp() {
     return { moves, squares, scores, clocks };
   }, [game, predicted, nowTick]);
 
-  const confetti = useMemo(() => Array.from({ length: 36 }, (_, i) => ({
-    left: (i * 37) % 100, delay: (i % 9) * 0.12, size: 6 + (i % 4) * 3,
-    color: i % 2 ? COLORS.blue : COLORS.coral, square: i % 3 === 0,
+  // Confettis de victoire, valeurs exactes de la version Muse.
+  const confetti = useMemo(() => Array.from({ length: 22 }, (_, i) => ({
+    left: (i * 53 + 7) % 100, delay: ((i * 37) % 55) / 100, dur: 1.15 + (i % 5) * 0.18,
+    size: 6 + (i % 4) * 2, color: ["#6ea0ff", "#ff7568", "#ffa94d"][i % 3], square: i % 3 === 2,
+    drift: ((i * 29) % 61) - 30, spin: 160 + ((i * 47) % 260),
   })), []);
 
   const header = (
@@ -699,12 +701,14 @@ export default function GameApp() {
                 {confetti.map((c, i) => (
                   <span key={i} style={{
                     left: `${c.left}%`, width: c.size, height: c.size, background: c.color,
-                    borderRadius: c.square ? 2 : "50%", animationDelay: `${c.delay}s`,
-                  }} />
+                    borderRadius: c.square ? 2 : 9999, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`,
+                    "--drift": `${c.drift}px`, "--spin": `${c.spin}deg`,
+                  } as React.CSSProperties} />
                 ))}
               </div>
             )}
-            <h2 className={game.winner === you ? "win-title" : "lose-title"}>
+            <h2 className={game.winner === you ? "win-title" : "lose-title"}
+              style={game.winner === you && game.seats[you] ? { color: game.seats[you]!.color === "blue" ? "var(--coin-blue-text)" : "var(--coin-red-text)" } : undefined}>
               {game.winner === -1 ? "Match nul !" : game.winner === you ? "Tu gagnes !" : "Tu perds…"}
             </h2>
             <p>Score final : {display.scores[0]} – {display.scores[1]}</p>

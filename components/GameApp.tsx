@@ -196,7 +196,7 @@ export default function GameApp() {
     document.body.style.backgroundImage = theme === "night"
       ? `linear-gradient(rgba(5,2,0,.62), rgba(5,2,0,.62)), url(${WOOD_BG})`
       : `url(${WOOD_BG})`;
-    document.body.style.backgroundSize = "900px auto";
+    document.body.style.backgroundSize = "1600px auto";
     document.body.style.backgroundPosition = "center";
     document.body.style.backgroundAttachment = "fixed";
   }, [theme]);

@@ -606,7 +606,7 @@ export default function GameApp() {
                 style={{ transformOrigin: `${PAD + (s.x + 0.5) * CELL}px ${PAD + (s.y + 0.5) * CELL}px` }}>
                 <rect x={PAD + s.x * CELL} y={PAD + s.y * CELL} width={CELL} height={CELL}
                   fill={color} fillOpacity={0.18} stroke={color} strokeWidth={3} rx={3} />
-                <text x={PAD + (s.x + 0.5) * CELL - 3} y={PAD + (s.y + 0.5) * CELL + 3.5}
+                <text x={PAD + (s.x + 0.5) * CELL - 3} y={PAD + (s.y + 0.5) * CELL - 2.5}
                   textAnchor="middle" dominantBaseline="central" fill={color} className="square-number">
                   {s.number}
                 </text>

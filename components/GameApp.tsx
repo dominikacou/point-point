@@ -175,7 +175,7 @@ export default function GameApp() {
       const data = await api("sync", { gameId: gameRef.current?.id }).catch(() => null);
       if (alive && data?.ok && data.game) acceptGame(data.game);
     };
-    const t = setInterval(poll, 500);
+    const t = setInterval(poll, 350);
     const onVisible = () => { if (!document.hidden) void poll(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", onVisible); };
@@ -192,7 +192,7 @@ export default function GameApp() {
       else if (data && !data.ok) setError(data.error || "Recherche impossible.");
     };
     void poll();
-    const t = setInterval(poll, 700);
+    const t = setInterval(poll, 450);
     return () => { alive = false; clearInterval(t); };
   }, [screen, api, pseudo, cadence, acceptGame]);
 

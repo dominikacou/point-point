@@ -190,10 +190,17 @@ export async function POST(req: NextRequest) {
             const other = g.seats[1 - you];
 
             if (body.type === "sync") {
+              const versionBefore = g.version;
+              const wasPresent = seat.present;
               seat.present = true;
-              seat.lastSeenAt = now;
               maybeStartSequence(g, now);
               settle(g, now);
+              // Chemin rapide : rien n'a changé, on répond sans écrire en base
+              // (les pendules se recalculent depuis lastTickAt au prochain appel).
+              if (g.version === versionBefore && wasPresent && now - seat.lastSeenAt < 3000) {
+                return reply(g, you);
+              }
+              seat.lastSeenAt = now;
             } else if (body.type === "move") {
               seat.present = true; seat.lastSeenAt = now;
               const r = applyMove(g, you, body.x ?? -1, body.y ?? -1, now);

@@ -388,7 +388,7 @@ export default function GameApp() {
 
   const header = (
     <div className="topbar">
-      <button className="chip" onClick={() => setSoundOn(!soundOn)} aria-label="Son">
+      <button className="chip sound-btn" onClick={() => setSoundOn(!soundOn)} aria-label="Son">
         {soundOn ? "🔊" : "🔇"}
       </button>
       <button className={`toggle-track${theme === "night" ? " night" : ""}`} role="switch" aria-checked={theme === "night"} aria-label="Mode nuit"

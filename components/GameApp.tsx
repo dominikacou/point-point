@@ -739,7 +739,7 @@ export default function GameApp() {
         )}
         {game.status === "finished" && (
           <div className="overlay-card end-card" style={{ ...(endMinimized ? { visibility: "hidden" as const, pointerEvents: "none" as const } : {}), ...(winnerColor ? { borderColor: winnerColor } : {}) }}>
-            <button className="end-minimize" onClick={() => setEndMinimized(true)} aria-label="Réduire l'écran de fin">▾</button>
+            <button className="end-minimize" style={winnerColor ? { borderColor: winnerColor } : undefined} onClick={() => setEndMinimized(true)} aria-label="Réduire l'écran de fin">▾</button>
             {game.winner === you && (
               <div className="confetti" aria-hidden>
                 {confetti.map((c, i) => (

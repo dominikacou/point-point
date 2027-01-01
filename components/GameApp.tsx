@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOGO_BLACK, LOGO_WHITE } from "@/lib/logos";
+import { WOOD_BG } from "@/lib/wood";
 
 type Cadence = "chap" | "rapide" | "classic";
 type Color = "blue" | "coral";
@@ -130,7 +131,16 @@ export default function GameApp() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem("pp-theme", theme); }, [theme]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("pp-theme", theme);
+    document.body.style.backgroundImage = theme === "night"
+      ? `linear-gradient(rgba(5,2,0,.62), rgba(5,2,0,.62)), url(${WOOD_BG})`
+      : `url(${WOOD_BG})`;
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundPosition = "center";
+    document.body.style.backgroundAttachment = "fixed";
+  }, [theme]);
   useEffect(() => { localStorage.setItem("pp-sound", soundOn ? "on" : "off"); }, [soundOn]);
 
   const api = useCallback(async (type: string, extra: object = {}) => {

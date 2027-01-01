@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOGO_BLACK, LOGO_WHITE } from "@/lib/logos";
 import { WOOD_BG } from "@/lib/wood";
+import { SUN_ICON } from "@/lib/sun";
 
 type Cadence = "chap" | "rapide" | "classic";
 type Color = "blue" | "coral";
@@ -411,7 +412,7 @@ export default function GameApp() {
       </button>
       <button className={`toggle-track${theme === "night" ? " night" : ""}`} role="switch" aria-checked={theme === "night"} aria-label="Mode nuit"
         onClick={() => setTheme(theme === "day" ? "night" : "day")}>
-        <span className="toggle-knob" aria-hidden>{theme === "day" ? "☀️" : "🌙"}</span>
+        <span className="toggle-knob" aria-hidden>{theme === "day" ? <img src={SUN_ICON} alt="" className="sun-icon" /> : "🌙"}</span>
       </button>
     </div>
   );

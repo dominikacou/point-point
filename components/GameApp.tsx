@@ -331,8 +331,6 @@ export default function GameApp() {
         <p><strong>But :</strong> former le plus de carrés.</p>
         <p>Le plateau compte 10×10 carreaux. À tour de rôle, chaque joueur pose <strong>un point</strong>, uniquement à <strong>l'angle d'un carreau</strong>, à l'intersection de deux lignes.</p>
         <p>Quand les quatre angles d'un carreau sont à ta couleur, le carré est relié automatiquement et numéroté avec ton total. Fermer un carré <strong>ne donne pas de tour supplémentaire</strong>. Un point peut fermer plusieurs carrés d'un coup.</p>
-        <p><strong>Cadences :</strong> Chap chap (1 min), Rapide (5 min), Classic (temps illimité). En Classic, la partie se termine quand les 121 angles sont remplis.</p>
-        <p>Quand les deux joueurs sont dans le lobby, un <strong>pile ou face</strong> décide qui commence, suivi d'un décompte 3, 2, 1. Les pendules démarrent ensuite.</p>
         <p><strong>Pendules :</strong> chacun a son temps, qui ne s'écoule que pendant son tour. Si ton temps tombe alors que tu es derrière ou à égalité, tu perds immédiatement.</p>
         <p><strong>Gouassou Time :</strong> si ton temps tombe alors que tu mènes en carrés, tu ne peux plus jouer. Ton adversaire continue seul avec son temps restant : s'il égalise, il gagne ; si son temps tombe avant, tu gagnes.</p>
       </div>
@@ -377,8 +375,8 @@ export default function GameApp() {
             <div className="divider">salon entre amis</div>
             <button className="btn secondary" onClick={createRoom}>Créer un salon entre amis</button>
             <div className="join-row">
-              <input className="input" value={joinCode} maxLength={5} placeholder="Mot du salon"
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())} aria-label="Mot du salon" />
+              <input className="input" value={joinCode} maxLength={5} placeholder="Code du salon"
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())} aria-label="Code du salon" />
               <button className="btn secondary" onClick={joinRoom} disabled={joinCode.trim().length < 4}>Rejoindre</button>
             </div>
             {error && <p className="error" role="alert">{error}</p>}
@@ -499,8 +497,8 @@ export default function GameApp() {
 
       {game.code && game.status === "waiting" && (
         <div className="banner">
-          Mot du salon : <strong>{game.code}</strong>
-          <button className="chip" onClick={() => navigator.clipboard?.writeText(game.code!)}>Copier le mot du salon</button>
+          Code du salon : <strong>{game.code}</strong>
+          <button className="chip" onClick={() => navigator.clipboard?.writeText(game.code!)}>Copier le code du salon</button>
         </div>
       )}
       {game.status === "finished" && oppSeat?.rematch && !oppSeat.left && (

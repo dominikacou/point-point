@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
             const r = await q<{ state: GameState }>(
               "SELECT state FROM games WHERE code = $1 AND status NOT IN ('finished','cancelled') ORDER BY updated_at DESC LIMIT 1 FOR UPDATE", [code]);
             const g = r.rows[0]?.state;
-            if (!g) return fail("Salon introuvable. Vérifie le mot du salon.", 404);
+            if (!g) return fail("Salon introuvable. Vérifie le code du salon.", 404);
             const mine = seatIndex(g, playerKey, secret);
             if (mine >= 0) return reply(g, mine);
             if (g.seats[0] && g.seats[1]) return fail("Ce salon est déjà complet.");

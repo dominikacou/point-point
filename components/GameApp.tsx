@@ -147,6 +147,7 @@ export default function GameApp() {
   const serverOffset = useRef(0);
   const sendChain = useRef<Promise<unknown>>(Promise.resolve());
   const prevStatus = useRef("");
+  const rematchExpandedFor = useRef("");
   const prevMoves = useRef(0);
   const prevSquares = useRef(0);
   const ownPredictedCount = useRef(0);
@@ -250,7 +251,11 @@ export default function GameApp() {
         else if (!resignedRef.current) play(() => sounds.lose(delay));
       }
     }
-    if (game.status === "finished" && game.seats[1 - game.you]?.rematch && !game.seats[1 - game.you]?.left) setEndMinimized(false);
+    if (game.status === "finished" && game.seats[1 - game.you]?.rematch && !game.seats[1 - game.you]?.left
+        && rematchExpandedFor.current !== game.id) {
+      rematchExpandedFor.current = game.id;
+      setEndMinimized(false);
+    }
     if (game.status === "waiting" && prevStatus.current !== "waiting") { setWaitingSince(Date.now()); resignedRef.current = false; }
     prevStatus.current = game.status;
     prevMoves.current = game.moves.length;
@@ -686,8 +691,8 @@ export default function GameApp() {
             <span aria-hidden>▴</span>
           </button>
         )}
-        {game.status === "finished" && !endMinimized && (
-          <div className="overlay-card end-card">
+        {game.status === "finished" && (
+          <div className="overlay-card end-card" style={endMinimized ? { display: "none" } : undefined}>
             <button className="end-minimize" onClick={() => setEndMinimized(true)} aria-label="Réduire l'écran de fin">▾</button>
             {game.winner === you && (
               <div className="confetti" aria-hidden>

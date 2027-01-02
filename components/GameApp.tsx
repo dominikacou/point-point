@@ -264,7 +264,13 @@ export default function GameApp() {
     flagged: g.flagged, winner: g.winner, finishReason: g.finishReason, version: g.version, you: 0,
   }), []);
   const soloAccept = useCallback(() => { if (soloRef.current) acceptGame(soloView(soloRef.current)); }, [acceptGame, soloView]);
-  const aiDelay = () => 1200 + Math.random() * 1600; // réflexion humaine : 1,2 à 2,8 s
+  const aiDelay = () => {
+    const g = soloRef.current;
+    // Grande avance au temps (ex. +10 s en Chap chap) : l'ordi prend son temps.
+    if (g && g.cadence !== "classic" && g.clocks[1] - g.clocks[0] > 10_000)
+      return 3200 + Math.random() * 2800; // 3,2 à 6 s
+    return 1200 + Math.random() * 1600; // réflexion humaine : 1,2 à 2,8 s
+  };
   const aiMove = useCallback(() => {
     const g = soloRef.current; if (!g) return;
     settle(g, Date.now());
@@ -278,7 +284,15 @@ export default function GameApp() {
     const closing = free.filter((c) => squaresClosedBy(g, c.x, c.y, 1).length > 0);
     const nearOwn = free.filter((c) => g.moves.some((m) => m.player === 1 && Math.abs(m.x - c.x) <= 1 && Math.abs(m.y - c.y) <= 1));
     const r = Math.random();
-    if (closing.length && r < 0.55) pick = closing[Math.floor(Math.random() * closing.length)];
+    // Mené de 3 carrés ou plus : l'ordi se met à bloquer les carrés presque
+    // fermés du joueur (3 angles à lui, il pose le 4e) et ferme plus souvent.
+    const playerSquares = g.squares.filter((sq) => sq.player === 0).length;
+    const aiSquares = g.squares.filter((sq) => sq.player === 1).length;
+    const blocking = free.filter((c) => squaresClosedBy(g, c.x, c.y, 0).length > 0);
+    if (playerSquares - aiSquares >= 3 && blocking.length && r < 0.8)
+      pick = blocking[Math.floor(Math.random() * blocking.length)];
+    else if (closing.length && r < (playerSquares - aiSquares >= 3 ? 0.8 : 0.55))
+      pick = closing[Math.floor(Math.random() * closing.length)];
     else if (nearOwn.length && r < 0.8) pick = nearOwn[Math.floor(Math.random() * nearOwn.length)];
     applyMove(g, 1, pick.x, pick.y, Date.now());
     soloAccept();

@@ -267,7 +267,7 @@ export default function GameApp() {
   const aiDelay = () => {
     const g = soloRef.current;
     // Grande avance au temps (ex. +10 s en Chap chap) : l'ordi prend son temps.
-    if (g && g.cadence !== "classic" && g.clocks[1] - g.clocks[0] > 10_000)
+    if (g && g.cadence !== "classic" && (g.clocks[1] ?? 0) - (g.clocks[0] ?? 0) > 10_000)
       return 3200 + Math.random() * 2800; // 3,2 à 6 s
     return 1200 + Math.random() * 1600; // réflexion humaine : 1,2 à 2,8 s
   };

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOGO_BLACK, LOGO_WHITE } from "@/lib/logos";
 import { WOOD_BG } from "@/lib/wood";
 import { SUN_ICON } from "@/lib/sun";
+import { newGame, maybeStartSequence, applyMove, settle, resign as engineResign, resetForRematch, squaresClosedBy, type GameState } from "@/lib/engine";
 
 type Cadence = "chap" | "rapide" | "classic";
 type Color = "blue" | "coral";
@@ -253,6 +254,50 @@ export default function GameApp() {
     setPredicted((p) => p.filter((m) => !g.moves.some((gm) => gm.x === m.x && gm.y === m.y)));
   }, []);
 
+  // Mode solo contre l'ordi (moteur local, niveau facile).
+  const soloRef = useRef<GameState | null>(null);
+  const soloView = useCallback((g: GameState): GameView => ({
+    id: g.id, code: null, cadence: g.cadence, status: g.status,
+    seats: g.seats.map((seat) => seat ? { name: seat.name, color: seat.color, present: seat.present, lastSeenAt: seat.lastSeenAt, left: seat.left, rematch: seat.rematch } : null),
+    moves: [...g.moves], squares: [...g.squares], turn: g.turn, clocks: [...g.clocks],
+    starter: g.starter, sequenceStartAt: g.sequenceStartAt, playStartAt: g.playStartAt,
+    flagged: g.flagged, winner: g.winner, finishReason: g.finishReason, version: g.version, you: 0,
+  }), []);
+  const soloAccept = useCallback(() => { if (soloRef.current) acceptGame(soloView(soloRef.current)); }, [acceptGame, soloView]);
+  const aiMove = useCallback(() => {
+    const g = soloRef.current; if (!g) return;
+    settle(g, Date.now());
+    if ((g.status !== "playing" && g.status !== "gouassou") || g.turn !== 1) { soloAccept(); return; }
+    const free: { x: number; y: number }[] = [];
+    for (let x = 0; x <= 10; x++) for (let y = 0; y <= 10; y++)
+      if (!g.moves.some((m) => m.x === x && m.y === y)) free.push({ x, y });
+    if (!free.length) return;
+    // Niveau facile : souvent au hasard, parfois il ferme un carré ou joue près de ses points.
+    let pick = free[Math.floor(Math.random() * free.length)];
+    const closing = free.filter((c) => squaresClosedBy(g, c.x, c.y, 1).length > 0);
+    const nearOwn = free.filter((c) => g.moves.some((m) => m.player === 1 && Math.abs(m.x - c.x) <= 1 && Math.abs(m.y - c.y) <= 1));
+    const r = Math.random();
+    if (closing.length && r < 0.55) pick = closing[Math.floor(Math.random() * closing.length)];
+    else if (nearOwn.length && r < 0.8) pick = nearOwn[Math.floor(Math.random() * nearOwn.length)];
+    applyMove(g, 1, pick.x, pick.y, Date.now());
+    soloAccept();
+    // Gouassou : l'ordi continue seul tant que c'est son tour.
+    if (g.status === "gouassou" && g.turn === 1) setTimeout(aiMove, 650);
+  }, [soloAccept]);
+  const startSolo = () => {
+    ctx(); setError(""); localStorage.setItem("pp-pseudo", pseudo);
+    const now = Date.now();
+    const g = newGame("solo-" + now, null, cadence, now);
+    const seat = (name: string, color: Color) => ({ playerKey: name, secretHash: "", name, color, present: true, lastSeenAt: now, left: false, rematch: false });
+    g.seats = [seat(pseudo.trim() || "Joueur", "blue"), seat("Ordi", "coral")];
+    maybeStartSequence(g, now);
+    soloRef.current = g;
+    resignedRef.current = false;
+    prevStatus.current = ""; prevMoves.current = 0; prevSquares.current = 0;
+    soloAccept();
+    if (g.starter === 1) setTimeout(aiMove, 6800);
+  };
+
   // Sons et tampon selon les transitions d'état reçues du serveur.
   useEffect(() => {
     if (!game) return;
@@ -302,6 +347,15 @@ export default function GameApp() {
     if (screen !== "game" || !game?.id) return;
     let alive = true;
     const poll = async () => {
+      if (soloRef.current) {
+        const g = soloRef.current; const before = g.version + g.status;
+        settle(g, Date.now());
+        if (g.version + g.status !== before) {
+          soloAccept();
+          if ((g.status === "playing" || g.status === "gouassou") && g.turn === 1) setTimeout(aiMove, 650);
+        }
+        return;
+      }
       const data = await api("sync", { gameId: gameRef.current?.id }).catch(() => null);
       if (alive && data?.ok && data.game) acceptGame(data.game);
     };
@@ -309,7 +363,7 @@ export default function GameApp() {
     const onVisible = () => { if (!document.hidden) void poll(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", onVisible); };
-  }, [screen, game?.id, api, acceptGame]);
+  }, [screen, game?.id, api, acceptGame, soloAccept, aiMove]);
 
   // Recherche d'adversaire.
   useEffect(() => {
@@ -360,7 +414,8 @@ export default function GameApp() {
   };
   const leaveTo = async (dest: "home" | "searching") => {
     const g = gameRef.current;
-    if (g) await api(g.status === "waiting" ? "abandonWaiting" : "leave", { gameId: g.id }).catch(() => {});
+    if (soloRef.current) soloRef.current = null;
+    else if (g) await api(g.status === "waiting" ? "abandonWaiting" : "leave", { gameId: g.id }).catch(() => {});
     setGame(null); setPredicted([]); prevStatus.current = "";
     if (dest === "searching") { setSearchSince(Date.now()); setScreen("searching"); }
     else setScreen("home");
@@ -374,6 +429,17 @@ export default function GameApp() {
     const all = [...g.moves, ...predicted];
     if (all.some((m) => m.x === x && m.y === y)) return;
     play(() => sounds.poc(true));
+    if (soloRef.current) {
+      const sg = soloRef.current;
+      const res = applyMove(sg, 0, x, y, Date.now());
+      if (res.ok) {
+        soloAccept();
+        if ((sg.status === "playing" && sg.turn === 1) || (sg.status === "gouassou" && sg.turn === 1))
+          setTimeout(aiMove, 650);
+        else if (sg.status === "gouassou" && sg.turn === 0) { /* le joueur continue seul */ }
+      }
+      return;
+    }
     ownPredictedCount.current++;
     setPredicted((p) => [...p, { x, y, player: g.you }]);
     sendChain.current = sendChain.current.then(async () => {
@@ -504,6 +570,7 @@ export default function GameApp() {
               ))}
             </div>
             <button className="btn primary" onClick={startSearch}>Jouer en ligne</button>
+            <button className="btn secondary" onClick={startSolo}>Jouer contre l'ordi</button>
             <button className="btn secondary" onClick={() => setRulesOpen(true)}>Règles du jeu</button>
             <div className="divider">salon entre amis</div>
             <button className="btn secondary" onClick={createRoom}>Créer un salon entre amis</button>
@@ -808,12 +875,22 @@ export default function GameApp() {
             <div className="end-actions" style={{ pointerEvents: endInert ? "none" : "auto", opacity: endInert ? 0.6 : 1 }}>
               <button className="btn primary" disabled={!!oppSeat?.left || !!mySeat?.rematch}
                 onClick={async () => {
+                  if (soloRef.current) {
+                    const sg = soloRef.current;
+                    resetForRematch(sg, Date.now());
+                    sg.seats.forEach((seat) => { if (seat) seat.present = true; });
+                    maybeStartSequence(sg, Date.now());
+                    resignedRef.current = false;
+                    soloAccept();
+                    if (sg.starter === 1) setTimeout(aiMove, 6800);
+                    return;
+                  }
                   const data = await api("rematch", { gameId: game.id });
                   if (data.ok) acceptGame(data.game); else setError(data.error);
                 }}>
                 {oppSeat?.left ? "Revanche impossible" : mySeat?.rematch ? "Revanche demandée…" : "Revanche"}
               </button>
-              <button className="btn secondary" onClick={() => leaveTo("searching")}>Nouvelle recherche</button>
+              <button className="btn secondary" onClick={() => leaveTo(soloRef.current ? "home" : "searching")}>{soloRef.current ? "Retour à l'accueil" : "Nouvelle recherche"}</button>
               <button className="btn secondary" onClick={() => leaveTo("home")}>Retour à l'accueil</button>
             </div>
             {error && <p className="error">{error}</p>}
@@ -841,6 +918,7 @@ export default function GameApp() {
               <button className="btn primary" onClick={async () => {
                 setConfirmResign(false);
                 resignedRef.current = true;
+                if (soloRef.current) { engineResign(soloRef.current, 0, Date.now()); soloAccept(); return; }
                 const data = await api("resign", { gameId: game.id });
                 if (data.ok) acceptGame(data.game);
               }}>Oui, abandonner</button>

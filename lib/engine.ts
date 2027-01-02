@@ -190,6 +190,11 @@ export function applyMove(g: GameState, player: number, x: number, y: number, no
       finish(g, player, "rattrapage-reussi", now);
       return { ok: true, closed };
     }
+    if (g.moves.length >= TOTAL_POINTS) {
+      // Grille pleine sans égalisation : le meneur gagne.
+      finish(g, g.flagged ?? (1 - player), "plateau-plein-gouassou", now);
+      return { ok: true, closed };
+    }
     // Le rattrapant continue seul : le tour ne change pas.
     return { ok: true, closed };
   }

@@ -153,4 +153,18 @@ check("requête retardée : le temps n'est jamais décompté deux fois", () => {
   assert.equal(g.status, "playing");
 });
 
+check("gouassou : grille pleine sans égalisation, le meneur gagne", () => {
+  const g = startedGame();
+  // Remplir presque tout le plateau, meneur = joueur 0 tombé au temps.
+  g.status = "gouassou"; g.flagged = 0; g.turn = 1; g.lastTickAt = g.playStartAt;
+  g.squares = [{ x: 0, y: 0, player: 0, number: 1 }, { x: 1, y: 0, player: 0, number: 2 }];
+  g.moves = [];
+  for (let x = 0; x <= 10; x++) for (let y = 0; y <= 10; y++)
+    if (!(x === 10 && y === 10)) g.moves.push({ x, y, player: 1 });
+  const res = applyMove(g, 1, 10, 10, g.playStartAt! + 1000);
+  assert.equal(res.ok, true);
+  assert.equal(g.status, "finished");
+  assert.equal(g.winner, 0);
+});
+
 console.log(`\n${passed} tests moteur OK`);

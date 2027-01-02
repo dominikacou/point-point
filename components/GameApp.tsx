@@ -264,6 +264,7 @@ export default function GameApp() {
     flagged: g.flagged, winner: g.winner, finishReason: g.finishReason, version: g.version, you: 0,
   }), []);
   const soloAccept = useCallback(() => { if (soloRef.current) acceptGame(soloView(soloRef.current)); }, [acceptGame, soloView]);
+  const aiDelay = () => 1200 + Math.random() * 1600; // réflexion humaine : 1,2 à 2,8 s
   const aiMove = useCallback(() => {
     const g = soloRef.current; if (!g) return;
     settle(g, Date.now());
@@ -282,7 +283,7 @@ export default function GameApp() {
     applyMove(g, 1, pick.x, pick.y, Date.now());
     soloAccept();
     // Gouassou : l'ordi continue seul tant que c'est son tour.
-    if (g.status === "gouassou" && g.turn === 1) setTimeout(aiMove, 650);
+    if (g.status === "gouassou" && g.turn === 1) setTimeout(aiMove, aiDelay());
   }, [soloAccept]);
   const startSolo = () => {
     ctx(); setError(""); localStorage.setItem("pp-pseudo", pseudo);
@@ -295,7 +296,7 @@ export default function GameApp() {
     resignedRef.current = false;
     prevStatus.current = ""; prevMoves.current = 0; prevSquares.current = 0;
     soloAccept();
-    if (g.starter === 1) setTimeout(aiMove, 6800);
+    if (g.starter === 1) setTimeout(aiMove, 6200 + aiDelay());
   };
 
   // Sons et tampon selon les transitions d'état reçues du serveur.
@@ -352,7 +353,7 @@ export default function GameApp() {
         settle(g, Date.now());
         if (g.version + g.status !== before) {
           soloAccept();
-          if ((g.status === "playing" || g.status === "gouassou") && g.turn === 1) setTimeout(aiMove, 650);
+          if ((g.status === "playing" || g.status === "gouassou") && g.turn === 1) setTimeout(aiMove, aiDelay());
         }
         return;
       }
@@ -435,7 +436,7 @@ export default function GameApp() {
       if (res.ok) {
         soloAccept();
         if ((sg.status === "playing" && sg.turn === 1) || (sg.status === "gouassou" && sg.turn === 1))
-          setTimeout(aiMove, 650);
+          setTimeout(aiMove, aiDelay());
         else if (sg.status === "gouassou" && sg.turn === 0) { /* le joueur continue seul */ }
       }
       return;
@@ -882,7 +883,7 @@ export default function GameApp() {
                     maybeStartSequence(sg, Date.now());
                     resignedRef.current = false;
                     soloAccept();
-                    if (sg.starter === 1) setTimeout(aiMove, 6800);
+                    if (sg.starter === 1) setTimeout(aiMove, 6200 + aiDelay());
                     return;
                   }
                   const data = await api("rematch", { gameId: game.id });

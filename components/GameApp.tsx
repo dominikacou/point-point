@@ -258,7 +258,7 @@ export default function GameApp() {
   const soloRef = useRef<GameState | null>(null);
   const soloView = useCallback((g: GameState): GameView => ({
     id: g.id, code: null, cadence: g.cadence, status: g.status,
-    seats: g.seats.map((seat) => seat ? { name: seat.name, color: seat.color, present: seat.present, lastSeenAt: seat.lastSeenAt, left: seat.left, rematch: seat.rematch } : null),
+    seats: g.seats.map((seat) => seat ? { name: seat.name, color: seat.color, present: seat.present, lastSeenAt: Date.now(), left: seat.left, rematch: seat.rematch } : null),
     moves: [...g.moves], squares: [...g.squares], turn: g.turn, clocks: [...g.clocks],
     starter: g.starter, sequenceStartAt: g.sequenceStartAt, playStartAt: g.playStartAt,
     flagged: g.flagged, winner: g.winner, finishReason: g.finishReason, version: g.version, you: 0,

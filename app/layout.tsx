@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     images: [{ url: "/og", width: 1200, height: 630, alt: "Point Point" }],
     type: "website",
   },
+  icons: { apple: "/apple-icon.png" },
   twitter: {
     card: "summary_large_image",
     title: "Point Point",

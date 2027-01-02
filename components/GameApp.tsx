@@ -617,7 +617,7 @@ export default function GameApp() {
   const beneficiary = game.flagged === null ? null : 1 - game.flagged;
   const stampColor = beneficiary !== null && game.seats[beneficiary]
     ? COLORS[game.seats[beneficiary]!.color] : COLORS.coral;
-  const oppAbsent = !!oppSeat?.present && serverNow - oppSeat.lastSeenAt > 5000 &&
+  const oppAbsent = !game.id.startsWith("solo-") && !!oppSeat?.present && serverNow - oppSeat.lastSeenAt > 5000 &&
     (game.status === "playing" || game.status === "gouassou");
   const seqElapsed = game.sequenceStartAt ? serverNow - game.sequenceStartAt : 0;
   const endInert = nowTick < endReadyAt;

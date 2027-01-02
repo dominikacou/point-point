@@ -905,7 +905,7 @@ export default function GameApp() {
                 }}>
                 {oppSeat?.left ? "Revanche impossible" : mySeat?.rematch ? "Revanche demandée…" : "Revanche"}
               </button>
-              <button className="btn secondary" onClick={() => leaveTo(soloRef.current ? "home" : "searching")}>{soloRef.current ? "Retour à l'accueil" : "Nouvelle recherche"}</button>
+              {!soloRef.current && <button className="btn secondary" onClick={() => leaveTo("searching")}>Nouvelle recherche</button>}
               <button className="btn secondary" onClick={() => leaveTo("home")}>Retour à l'accueil</button>
             </div>
             {error && <p className="error">{error}</p>}
